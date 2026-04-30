@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Side Nav Demo</title>
+  <!-- Remixicon — CSS-based, -line (outline) and -fill variants for every icon -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --nav-width: 256px;
+      --nav-collapsed-width: 48px;
+      --nav-offset: 16px;
+      --nav-bg: #ffffff;
+      --nav-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+      --nav-radius: 12px;
+      --text-primary: #111111;
+      --text-secondary: #5a5a5a;
+      --text-muted: #aaaaaa;
+      --hover-bg: #f4f4f4;
+      --active-bg: #efefef;
+      --border: #ebebeb;
+      --transition: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font);
+      background: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* ─── Fixed floating nav ─── */
+    .sidenav {
+      position: fixed;
+      left: var(--nav-offset);
+      top: var(--nav-offset);
+      bottom: var(--nav-offset);
+      width: var(--nav-width);
+      background: var(--nav-bg);
+      border-radius: var(--nav-radius);
+      box-shadow: var(--nav-shadow);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      overflow: hidden;
+      transition: width var(--transition);
+    }
+    .sidenav.collapsed { width: var(--nav-collapsed-width); }
+
+    /* ─── Scroll area ─── */
+    .nav-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 0;
+      scrollbar-width: thin;
+      scrollbar-color: #e0e0e0 transparent;
+    }
+    .nav-scroll::-webkit-scrollbar { width: 3px; }
+    .nav-scroll::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 2px; }
+
+    /* ─── Nav rows ─── */
+    .nav-item { position: relative; }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      margin: 1px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.4;
+      position: relative;
+      transition: background var(--transition), color var(--transition);
+    }
+    /* Hover — pill bg only, never on click */
+    .nav-row:hover  { background: var(--hover-bg); color: var(--text-primary); }
+
+    /* Expanded — caret rotates only, no other visual change */
+
+    /* Active leaf — bold text, no bg */
+    .nav-row.active { color: var(--text-primary); font-weight: 600; }
+
+    /* Has-active ancestor — bold text, no bg; filled icon swapped by JS */
+    .nav-row.has-active { color: var(--text-primary); font-weight: 600; }
+
+    /* L1 */
+    .l1 > .nav-row { color: var(--text-primary); font-size: 13.5px; }
+
+    /* L1 icon */
+    .nav-icon {
+      flex-shrink: 0;
+      font-size: 16px;
+      width: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .nav-row:hover .nav-icon,
+    .nav-row.has-active .nav-icon,
+    .nav-row.active .nav-icon { color: var(--text-primary); }
+
+    /* L2 */
+    .l2 > .nav-row {
+      padding-left: 40px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .l2 > .nav-row.active,
+    .l2 > .nav-row.has-active { color: var(--text-primary); font-weight: 600; }
+
+    /* L3 */
+    .l3 > .nav-row {
+      padding-left: 56px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .l3 > .nav-row.active,
+    .l3 > .nav-row.has-active { color: var(--text-primary); font-weight: 600; }
+    .l3 > .nav-row:hover,
+    .l3 > .nav-row.active { color: var(--text-primary); }
+
+    /* Label */
+    .nav-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity var(--transition);
+    }
+
+    /* Caret — smaller than chevron, true ▼ shape */
+    .nav-caret {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform var(--transition), color var(--transition);
+    }
+    .nav-row.expanded .nav-caret { transform: rotate(180deg); color: var(--text-secondary); }
+    .nav-row:hover .nav-caret { color: var(--text-secondary); }
+
+    /* Children */
+    .nav-children {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-children.open { max-height: 1000px; }
+
+    /* ─── Collapsed state ─── */
+    .sidenav.collapsed .nav-label,
+    .sidenav.collapsed .nav-caret {
+      opacity: 0;
+      pointer-events: none;
+      flex: none;     /* override flex:1 so it takes no space */
+      width: 0;
+      max-width: 0;
+      overflow: hidden;
+    }
+    .sidenav.collapsed .nav-row {
+      justify-content: center;
+      padding: 8px 0;
+      margin: 1px 6px;
+      gap: 0;
+    }
+    .sidenav.collapsed .nav-icon { width: 18px; font-size: 16px; }
+    .sidenav.collapsed .l2,
+    .sidenav.collapsed .l3 { display: none; }
+    .sidenav.collapsed .nav-children { max-height: 0 !important; }
+
+    /* Tooltip — rendered as a body-level element to escape overflow:hidden */
+    #navTooltip {
+      position: fixed;
+      background: #1c1c1c;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font);
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 200;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+    #navTooltip.visible { opacity: 1; }
+
+    /* ─── Footer — no rule ─── */
+    .nav-footer {
+      padding: 10px;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .sidenav.collapsed .nav-footer { justify-content: center; }
+
+    .collapse-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 18px;
+      transition: background var(--transition), color var(--transition);
+    }
+    .collapse-btn:hover { background: var(--hover-bg); color: var(--text-primary); }
+    .collapse-btn i { transition: none; }
+
+    /* ─── Page content ─── */
+    .page-content {
+      margin-left: calc(var(--nav-width) + var(--nav-offset));
+      min-height: 100vh;
+      padding: 48px 0;
+      transition: margin-left var(--transition);
+    }
+    .page-content.nav-collapsed {
+      margin-left: calc(var(--nav-collapsed-width) + var(--nav-offset));
+    }
+    .content-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Content typography */
+    .breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; }
+    .breadcrumb span { margin: 0 5px; }
+    h1 { font-size: 34px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; letter-spacing: -0.5px; }
+    .body-text { font-size: 15px; line-height: 1.75; color: var(--text-secondary); margin-bottom: 18px; }
+    .demo-block {
+      background: #f5f3ff;
+      border-radius: 12px;
+      padding: 48px 32px;
+      margin: 32px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .btn {
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-outline { background: transparent; border: 1.5px solid #111; color: #111; }
+    .btn-primary { background: #6b21e8; color: #fff; border: none; }
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin: 32px 0 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 8px 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: var(--font);
+      margin-bottom: -1px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s;
+      white-space: nowrap;
+      flex-shrink: 1;
+      min-width: 60px;
+    }
+    .tab:hover { color: var(--text-primary); }
+    .tab.active { color: #6b21e8; font-weight: 600; border-bottom-color: #6b21e8; }
+    .changelog { }
+    .changelog-entry { padding: 32px 0; border-bottom: 1px solid var(--border); }
+    .changelog-entry h2 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+    .changelog-entry .date { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .changelog-entry a { color: #6b21e8; font-size: 14px; text-decoration: none; font-weight: 500; }
+    .changelog-entry p { font-size: 13.5px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* ─── Mobile overlay ─── */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 25;
+    }
+    .mobile-overlay.active { display: block; }
+
+    /* ─── Mobile header ─── */
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 54px;
+      background: #fff;
+      padding: 0 16px;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+    }
+    .mobile-logo { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .hamburger {
+      flex-shrink: 0;
+      width: 36px; height: 36px;
+      border: none; background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 7px;
+      color: var(--text-secondary);
+      font-size: 18px;
+      transition: background var(--transition);
+    }
+    .hamburger:hover { background: var(--hover-bg); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      :root { --nav-width: 228px; }
+    }
+
+    @media (max-width: 680px) {
+      .mobile-header { display: flex; }
+      body { padding-top: 54px; }
+      .sidenav {
+        left: 0; top: 54px; bottom: 0;
+        border-radius: 0 var(--nav-radius) var(--nav-radius) 0;
+        width: 280px !important;
+        transform: translateX(-100%);
+        transition: transform var(--transition);
+      }
+      .sidenav.mobile-open { transform: translateX(0); }
+      .sidenav.collapsed.mobile-open .nav-label { opacity: 1; width: auto; pointer-events: auto; }
+      .sidenav.collapsed.mobile-open .nav-caret { opacity: 1; width: auto; pointer-events: auto; }
+      .sidenav.collapsed.mobile-open .nav-row { justify-content: flex-start; padding: 8px 12px; gap: 10px; }
+      .sidenav.collapsed.mobile-open .nav-icon { width: 18px; font-size: 16px; }
+      .sidenav.collapsed.mobile-open .l2,
+      .sidenav.collapsed.mobile-open .l3 { display: block; }
+      .sidenav.collapsed.mobile-open .nav-children.open { max-height: 1000px !important; }
+      .nav-footer { display: none; }
+      .page-content, .page-content.nav-collapsed {
+        margin-left: 0 !important;
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="mobile-header">
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <i class="ri ri-menu-line"></i>
+  </button>
+  <span class="mobile-logo">Design System</span>
+</header>
+
+<div class="mobile-overlay" id="overlay"></div>
+<div id="navTooltip"></div>
+
+<!-- ─── Floating side nav ─── -->
+<nav class="sidenav" id="sidenav" aria-label="Main navigation">
+  <div class="nav-scroll">
+
+    <!-- Home -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Home" data-icon="home" onclick="setActive(this)">
+        <i class="ri ri-home-line nav-icon"></i>
+        <span class="nav-label">Home</span>
+      </div>
+    </div>
+
+    <!-- Foundations -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Foundations" data-icon="stack" onclick="toggleExpand(this)">
+        <i class="ri ri-stack-line nav-icon"></i>
+        <span class="nav-label">Foundations</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2">
+          <div class="nav-row expanded" onclick="toggleExpand(this)">
+            <span class="nav-label">Design tokens</span>
+            <i class="ri ri-arrow-down-s-line nav-caret"></i>
+          </div>
+          <div class="nav-children open">
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Colour tokens</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Spacing tokens</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Typography tokens</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Shadow tokens</span></div></div>
+          </div>
+        </div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Colour</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Typography</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Iconography</span></div></div>
+      </div>
+    </div>
+
+    <!-- Layouts -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Layouts" data-icon="layout-left" onclick="toggleExpand(this)">
+        <i class="ri ri-layout-left-line nav-icon"></i>
+        <span class="nav-label">Layouts</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Grid system</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Page templates</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Responsive</span></div></div>
+      </div>
+    </div>
+
+    <!-- Components -->
+    <div class="nav-item l1">
+      <div class="nav-row expanded has-active" data-tip="Components" data-icon="puzzle" onclick="toggleExpand(this)">
+        <i class="ri ri-puzzle-fill nav-icon"></i>
+        <span class="nav-label">Components</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children open">
+        <div class="nav-item l2">
+          <div class="nav-row expanded has-active" onclick="toggleExpand(this)">
+            <span class="nav-label">Buttons</span>
+            <i class="ri ri-arrow-down-s-line nav-caret"></i>
+          </div>
+          <div class="nav-children open">
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Action menu</span></div></div>
+            <div class="nav-item l3"><div class="nav-row active" onclick="setActive(this)"><span class="nav-label">Button</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Icon button</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Segmented button</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Split button</span></div></div>
+          </div>
+        </div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Inputs</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Modals</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Notifications</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Tooltips</span></div></div>
+      </div>
+    </div>
+
+    <!-- Tables -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Tables" data-icon="table" onclick="toggleExpand(this)">
+        <i class="ri ri-table-line nav-icon"></i>
+        <span class="nav-label">Tables</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Basic table</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Data table</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Sortable</span></div></div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Charts" data-icon="pie-chart" onclick="toggleExpand(this)">
+        <i class="ri ri-pie-chart-line nav-icon"></i>
+        <span class="nav-label">Charts</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Line chart</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Bar chart</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Donut chart</span></div></div>
+      </div>
+    </div>
+
+    <!-- Patterns -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Patterns" data-icon="grid" onclick="toggleExpand(this)">
+        <i class="ri ri-grid-line nav-icon"></i>
+        <span class="nav-label">Patterns</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Forms</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Empty states</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Loading</span></div></div>
+      </div>
+    </div>
+
+    <!-- Tools -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Tools" data-icon="tools" onclick="toggleExpand(this)">
+        <i class="ri ri-tools-line nav-icon"></i>
+        <span class="nav-label">Tools</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Figma plugin</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Tokens</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Storybook</span></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Collapse toggle — icon only, no rule -->
+  <div class="nav-footer">
+    <button class="collapse-btn" id="collapseBtn" onclick="toggleCollapse()" aria-label="Collapse navigation">
+      <i class="ri ri-sidebar-fold-line" id="collapseIcon"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- ─── Page content ─── -->
+<main class="page-content" id="pageContent">
+  <div class="content-inner">
+    <p class="breadcrumb">Components <span>/</span> Buttons <span>/</span> Button</p>
+    <h1>Button</h1>
+    <p class="body-text">Primary buttons hold the highest priority within our design system. Their usage should be deliberate and sparing, ideally limited to one per screen to maintain focus.</p>
+    <p class="body-text">Secondary buttons, on the other hand, serve as a less prominent alternative, often complementing primary actions or presented in groups of equitable choices.</p>
+
+    <div class="demo-block">
+      <button class="btn btn-outline">Cancel</button>
+      <button class="btn btn-primary">Submit</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab" onclick="setTab(this)">Overview</button>
+      <button class="tab" onclick="setTab(this)">Properties</button>
+      <button class="tab" onclick="setTab(this)">Examples</button>
+      <button class="tab" onclick="setTab(this)">A11y</button>
+      <button class="tab active" onclick="setTab(this)">Change log</button>
+    </div>
+
+    <div class="changelog">
+      <div class="changelog-entry">
+        <h2>2.4.4</h2>
+        <p class="date">August 15, 2026</p>
+        <a href="#">DS-2501</a> Button Aria label and Aria Control receiving random numbers
+        <p>Fixed aria label autogenerated text to ensure IDs are delivered with the values.</p>
+      </div>
+      <div class="changelog-entry">
+        <h2>2.4.1</h2>
+        <p class="date">June 8, 2026</p>
+        <a href="#">DS-2442</a> Button semantic variables mapped
+        <p>Added semantic variables for several buttons to improve theme mapping capabilities.</p>
+      </div>
+      <div class="changelog-entry">
+        <h2>2.4.0</h2>
+        <p class="date">April 2, 2026</p>
+        <a href="#">DS-2391</a> New button variants added
+        <p>Ghost and link variants are now available across all button sizes.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const sidenav = document.getElementById('sidenav');
+  const navTooltip = document.getElementById('navTooltip');
+  const pageContent = document.getElementById('pageContent');
+  const overlay = document.getElementById('overlay');
+  const hamburger = document.getElementById('hamburger');
+  const collapseIcon = document.getElementById('collapseIcon');
+  let isCollapsed = false;
+
+  function setIconFilled(row, filled) {
+    const icon = row.querySelector('.nav-icon');
+    if (!icon) return;
+    const name = row.dataset.icon;
+    if (!name) return;
+    icon.className = `ri ri-${name}-${filled ? 'fill' : 'line'} nav-icon`;
+  }
+
+  function toggleExpand(row) {
+    const children = row.nextElementSibling;
+    if (!children?.classList.contains('nav-children')) return;
+
+    if (isCollapsed) {
+      // Expand the nav and open this section simultaneously
+      toggleCollapse();
+      row.classList.add('expanded');
+      children.classList.add('open');
+      navTooltip.classList.remove('visible');
+      return;
+    }
+
+    const opening = !children.classList.contains('open');
+    row.classList.toggle('expanded', opening);
+    children.classList.toggle('open', opening);
+  }
+
+  function setActive(row) {
+    // If collapsed, expand the nav first
+    if (isCollapsed) {
+      toggleCollapse();
+      navTooltip.classList.remove('visible');
+    }
+
+    // Clear active + has-active, reset all icons
+    document.querySelectorAll('.nav-row.active').forEach(r => {
+      r.classList.remove('active');
+      if (r.dataset.icon) setIconFilled(r, false); // reset L1 leaf icons
+    });
+    document.querySelectorAll('.nav-row.has-active').forEach(r => {
+      r.classList.remove('has-active');
+      setIconFilled(r, false);
+    });
+
+    row.classList.add('active');
+
+    // If the active row is itself an L1 leaf with an icon, fill it directly
+    if (row.dataset.icon && row.closest('.l1') === row.parentElement) {
+      setIconFilled(row, true);
+    }
+
+    // Walk up and collect ancestor nav-children + mark ancestor rows
+    const ancestorChildren = new Set();
+    let el = row.parentElement; // nav-item
+    while (el) {
+      const childrenEl = el.parentElement; // nav-children
+      if (!childrenEl?.classList.contains('nav-children')) break;
+      ancestorChildren.add(childrenEl);
+      const parentItem = childrenEl.parentElement;
+      if (!parentItem) break;
+      const parentRow = parentItem.querySelector(':scope > .nav-row');
+      if (parentRow) {
+        parentRow.classList.add('has-active');
+        setIconFilled(parentRow, true);
+      }
+      el = parentItem;
+    }
+
+    // Collapse all open sections not in the ancestor path
+    document.querySelectorAll('.nav-children.open').forEach(childrenEl => {
+      if (!ancestorChildren.has(childrenEl)) {
+        childrenEl.classList.remove('open');
+        const siblingRow = childrenEl.previousElementSibling;
+        if (siblingRow?.classList.contains('nav-row')) {
+          siblingRow.classList.remove('expanded');
+        }
+      }
+    });
+
+    updatePage(row);
+    if (window.innerWidth <= 680) closeMobileNav();
+  }
+
+  function updatePage(row) {
+    const label = row.querySelector('.nav-label').textContent.trim();
+
+    // Build breadcrumb by walking up ancestor nav-rows
+    const crumbs = [];
+    let el = row.parentElement;
+    while (el) {
+      const childrenEl = el.parentElement;
+      if (!childrenEl?.classList.contains('nav-children')) break;
+      const parentItem = childrenEl.parentElement;
+      if (!parentItem) break;
+      const parentRow = parentItem.querySelector(':scope > .nav-row');
+      const parentLabel = parentRow?.querySelector('.nav-label')?.textContent.trim();
+      if (parentLabel) crumbs.unshift(parentLabel);
+      el = parentItem;
+    }
+
+    const crumbHtml = [...crumbs, label]
+      .map((c, i, arr) => i < arr.length - 1 ? `<span>${c}</span>` : c)
+      .join(' <span>/</span> ');
+
+    document.querySelector('.content-inner').innerHTML = `
+      <p class="breadcrumb">${crumbHtml}</p>
+      <h1>${label}</h1>
+      <p class="body-text">${label} components hold a clear role within the design system. Their usage should be consistent and purposeful, following the guidelines outlined below.</p>
+      <p class="body-text">Explore properties, examples and accessibility notes using the tabs below. All variants are available across light and dark themes.</p>
+      <div class="demo-block">
+        <button class="btn btn-outline">Cancel</button>
+        <button class="btn btn-primary">Submit</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab" onclick="setTab(this)">Overview</button>
+        <button class="tab" onclick="setTab(this)">Properties</button>
+        <button class="tab" onclick="setTab(this)">Examples</button>
+        <button class="tab" onclick="setTab(this)">A11y</button>
+        <button class="tab active" onclick="setTab(this)">Change log</button>
+      </div>
+      <div class="changelog">
+        <div class="changelog-entry">
+          <h2>2.4.4</h2>
+          <p class="date">August 15, 2026</p>
+          <a href="#">DS-2501</a> ${label} — Aria label and Aria Control receiving random numbers
+          <p>Fixed aria label autogenerated text to ensure IDs are delivered with the values.</p>
+        </div>
+        <div class="changelog-entry">
+          <h2>2.4.1</h2>
+          <p class="date">June 8, 2026</p>
+          <a href="#">DS-2442</a> ${label} — Semantic variables mapped
+          <p>Added semantic variables to improve theme mapping capabilities.</p>
+        </div>
+        <div class="changelog-entry">
+          <h2>2.4.0</h2>
+          <p class="date">April 2, 2026</p>
+          <a href="#">DS-2391</a> New ${label} variants added
+          <p>Ghost and link variants are now available across all sizes.</p>
+        </div>
+      </div>`;
+
+    // Scroll content back to top
+    pageContent.scrollTop = 0;
+  }
+
+  function toggleCollapse() {
+    isCollapsed = !isCollapsed;
+    sidenav.classList.toggle('collapsed', isCollapsed);
+    pageContent.classList.toggle('nav-collapsed', isCollapsed);
+    collapseIcon.className = isCollapsed
+      ? 'ri ri-sidebar-unfold-line'
+      : 'ri ri-sidebar-fold-line';
+  }
+
+  function setTab(btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function openMobileNav() {
+    sidenav.classList.add('mobile-open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    hamburger.querySelector('i').className = 'ri ri-close-line';
+  }
+  function closeMobileNav() {
+    sidenav.classList.remove('mobile-open');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    hamburger.querySelector('i').className = 'ri ri-menu-line';
+  }
+
+  // Tooltip for collapsed nav — body-level to escape overflow:hidden
+  sidenav.addEventListener('mouseover', e => {
+    if (!isCollapsed) return;
+    const row = e.target.closest('.l1 > .nav-row[data-tip]');
+    if (!row) return;
+    const rect = row.getBoundingClientRect();
+    navTooltip.textContent = row.dataset.tip;
+    navTooltip.style.left = (rect.right + 10) + 'px';
+    navTooltip.style.top = (rect.top + rect.height / 2) + 'px';
+    navTooltip.style.transform = 'translateY(-50%)';
+    navTooltip.classList.add('visible');
+  });
+
+  sidenav.addEventListener('mouseout', e => {
+    if (!e.target.closest('.l1 > .nav-row[data-tip]')) return;
+    navTooltip.classList.remove('visible');
+  });
+
+  hamburger.addEventListener('click', () => {
+    sidenav.classList.contains('mobile-open') ? closeMobileNav() : openMobileNav();
+  });
+  overlay.addEventListener('click', closeMobileNav);
+</script>
+</body>
+</html>
