@@ -1,384 +1,842 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="wove" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Side Nav Demo</title>
-  <!-- Remixicon — CSS-based, -line (outline) and -fill variants for every icon -->
+  <title>Hamilton Design System</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ════════════════════════════════════════════
+       DESIGN TOKENS
+       Structure: Primitive → Semantic → Component alias
+       Theme overrides only change primitives.
+       Components only reference semantic tokens.
+    ════════════════════════════════════════════ */
+
     :root {
+      /* ── Layout ── */
+      --topbar-height: 48px;
       --nav-width: 256px;
       --nav-collapsed-width: 48px;
-      --nav-offset: 16px;
-      --nav-bg: #ffffff;
-      --nav-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+      --nav-offset: 12px;
       --nav-radius: 12px;
-      --text-primary: #111111;
-      --text-secondary: #5a5a5a;
-      --text-muted: #aaaaaa;
-      --hover-bg: #f4f4f4;
-      --active-bg: #efefef;
-      --border: #ebebeb;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
       --transition: 240ms cubic-bezier(0.4, 0, 0.2, 1);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+
+      /* ── Primitive palette — Wove / Purple (default) ── */
+      --p-brand-950: #0F0526;
+      --p-brand-900: #1E0A4C;
+      --p-brand-800: #2D1060;
+      --p-brand-700: #3B1680;
+      --p-brand-600: #5B21B6;
+      --p-brand-500: #7C3AED;
+      --p-brand-400: #8B5CF6;
+      --p-brand-300: #A78BFA;
+      --p-brand-200: #DDD6FE;
+      --p-brand-100: #EDE9FE;
+      --p-brand-50:  #F5F3FF;
+
+      --p-accent-400: #2DD4BF;   /* chart line 2 / complementary */
+
+      --p-green-700: #15803D;
+      --p-green-600: #16A34A;
+      --p-green-400: #4ADE80;
+      --p-red-700:   #B91C1C;
+      --p-red-600:   #DC2626;
+      --p-red-400:   #F87171;
+
+      /* ── Semantic surface tokens ── */
+      --color-bg:            #F5F5F7;
+      --color-surface:       #FFFFFF;
+      --color-surface-2:     #F9F9F9;
+      --color-surface-hover: #F0F0F0;
+      --color-border:        #E5E5E5;
+      --color-border-subtle: #F0F0F0;
+
+      /* ── Semantic text tokens ── */
+      --color-text:    #111111;
+      --color-text-2:  #4A4A4A;
+      --color-text-3:  #888888;
+      --color-text-inv: #FFFFFF;
+
+      /* ── Semantic brand tokens ── */
+      --color-primary:        var(--p-brand-500);
+      --color-primary-hover:  var(--p-brand-600);
+      --color-primary-subtle: var(--p-brand-100);
+      --color-accent:         var(--p-brand-400);
+
+      /* ── Hero / tile tokens (theme-driven) ── */
+      --color-hero-bg:    var(--p-brand-900);
+      --color-hero-mid:   var(--p-brand-700);
+      --color-hero-fg:    var(--p-brand-500);
+      --color-chart-1:    var(--p-brand-300);
+      --color-chart-2:    var(--p-accent-400);
+      --color-tile-dark:  var(--p-brand-900);
+      --color-tile-mid:   var(--p-brand-700);
+      --color-tile-light: var(--p-brand-500);
+
+      /* ── Status tokens ── */
+      --color-success:      var(--p-green-600);
+      --color-success-text: var(--p-green-700);
+      --color-success-inv:  var(--p-green-400);   /* for use on dark bg */
+      --color-error:        var(--p-red-600);
+      --color-error-text:   var(--p-red-700);
+      --color-error-inv:    var(--p-red-400);
+
+      /* ── Swatch display ── */
+      --swatch-wove:  var(--p-brand-500);
+      --swatch-blue:  #1D4ED8;
+      --swatch-three: #0F766E;
+
+      /* ── Nav shadow ── */
+      --nav-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+
+      /* ── Component aliases (nav uses these; keep for nav CSS clarity) ── */
+      --nav-bg:      var(--color-surface);
+      --text-primary:   var(--color-text);
+      --text-secondary: var(--color-text-2);
+      --text-muted:     var(--color-text-3);
+      --hover-bg:    var(--color-surface-hover);
+      --border:      var(--color-border);
     }
 
-    html, body { height: 100%; }
+    /* ── Blue theme — override primitives only ── */
+    [data-theme="blue"] {
+      --p-brand-950: #060E22;
+      --p-brand-900: #0C1B3A;
+      --p-brand-800: #0F2044;
+      --p-brand-700: #1E3A6E;
+      --p-brand-600: #1E40AF;
+      --p-brand-500: #1D4ED8;
+      --p-brand-400: #3B82F6;
+      --p-brand-300: #93C5FD;
+      --p-brand-200: #BFDBFE;
+      --p-brand-100: #DBEAFE;
+      --p-brand-50:  #EFF6FF;
+      --p-accent-400: #FCD34D;
+    }
 
+    /* ── Three theme — stub, override primitives only ── */
+    [data-theme="three"] {
+      --p-brand-950: #021A19;
+      --p-brand-900: #042F2E;
+      --p-brand-800: #064E4B;
+      --p-brand-700: #0D4E4A;
+      --p-brand-600: #0D6B62;
+      --p-brand-500: #0F766E;
+      --p-brand-400: #14B8A6;
+      --p-brand-300: #5EEAD4;
+      --p-brand-200: #99F6E4;
+      --p-brand-100: #CCFBF1;
+      --p-brand-50:  #F0FDFA;
+      --p-accent-400: #FB923C;
+    }
+
+    /* ── Dark mode — override surface & text tokens only ── */
+    [data-mode="dark"] {
+      --color-bg:            #0F0F0F;
+      --color-surface:       #1A1A1A;
+      --color-surface-2:     #222222;
+      --color-surface-hover: #2A2A2A;
+      --color-border:        #2A2A2A;
+      --color-border-subtle: #222222;
+      --color-text:    #F0F0F0;
+      --color-text-2:  #AAAAAA;
+      --color-text-3:  #555555;
+      --color-success-text: var(--color-success-inv);
+      --color-error-text:   var(--color-error-inv);
+      --nav-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    /* ════════════════════════════════════════════
+       BASE
+    ════════════════════════════════════════════ */
+    html, body { height: 100%; }
     body {
       font-family: var(--font);
-      background: #ffffff;
+      background: var(--color-bg);
+      color: var(--color-text);
       min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
     }
 
-    /* ─── Fixed floating nav ─── */
+    /* ════════════════════════════════════════════
+       TOP BAR
+    ════════════════════════════════════════════ */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-height);
+      background: #111111;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    [data-mode="dark"] .topbar { background: #000; border-bottom-color: rgba(255,255,255,0.08); }
+
+    .topbar-logo {
+      width: 28px; height: 28px;
+      background: var(--color-primary);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-inv);
+      font-size: 13px; font-weight: 700;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .topbar-brand {
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: -0.1px;
+    }
+    .topbar-search {
+      flex: 1;
+      max-width: 300px;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-md);
+      padding: 0 12px;
+      height: 30px;
+      margin-left: 4px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .topbar-search:focus-within {
+      background: rgba(255,255,255,0.11);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .topbar-search i { color: rgba(255,255,255,0.35); font-size: 13px; flex-shrink: 0; }
+    .topbar-search input {
+      background: none; border: none; outline: none;
+      color: #fff; font-size: 13px; font-family: var(--font); width: 100%;
+    }
+    .topbar-search input::placeholder { color: rgba(255,255,255,0.3); }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .theme-swatches { display: flex; align-items: center; gap: 5px; margin-right: 2px; }
+    .swatch {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      outline: 2px solid transparent;
+      transition: outline-color 0.15s, transform 0.15s;
+      flex-shrink: 0;
+    }
+    .swatch:hover { transform: scale(1.2); }
+    .swatch.active { outline-color: rgba(255,255,255,0.75); outline-offset: 2px; }
+    .swatch-wove  { background: var(--swatch-wove); }
+    .swatch-blue  { background: var(--swatch-blue); }
+    .swatch-three { background: var(--swatch-three); }
+
+    .topbar-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.12); margin: 0 4px; flex-shrink: 0; }
+
+    .topbar-btn {
+      width: 30px; height: 30px;
+      border-radius: var(--radius-sm);
+      border: none; background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.55);
+      font-size: 15px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .topbar-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .topbar-link {
+      color: rgba(255,255,255,0.6);
+      font-size: 13px;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s, color 0.15s;
+    }
+    .topbar-link:hover { background: rgba(255,255,255,0.09); color: #fff; }
+
+    /* ════════════════════════════════════════════
+       SIDE NAV
+    ════════════════════════════════════════════ */
     .sidenav {
       position: fixed;
       left: var(--nav-offset);
-      top: var(--nav-offset);
+      top: calc(var(--topbar-height) + var(--nav-offset));
       bottom: var(--nav-offset);
       width: var(--nav-width);
       background: var(--nav-bg);
       border-radius: var(--nav-radius);
       box-shadow: var(--nav-shadow);
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
       z-index: 30;
       overflow: hidden;
-      transition: width var(--transition);
+      transition: width var(--transition), background var(--transition), box-shadow var(--transition);
     }
     .sidenav.collapsed { width: var(--nav-collapsed-width); }
 
-    /* ─── Scroll area ─── */
+    /* Nav brand header */
+    .nav-header {
+      display: flex; align-items: center; gap: 9px;
+      padding: 14px 16px 10px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .nav-header-mark {
+      width: 24px; height: 24px;
+      background: var(--color-primary);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-inv);
+      font-size: 11px; font-weight: 700;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .nav-header-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.1px;
+      transition: opacity var(--transition);
+    }
+    .nav-header-version {
+      font-size: 10px;
+      font-weight: 500;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+      transition: opacity var(--transition);
+    }
+    .sidenav.collapsed .nav-header-name,
+    .sidenav.collapsed .nav-header-version { opacity: 0; width: 0; overflow: hidden; }
+    .sidenav.collapsed .nav-header { padding: 14px 0 10px; justify-content: center; }
+    .sidenav.collapsed .nav-header-mark { margin: 0 auto; }
+
+    /* Scroll area */
     .nav-scroll {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 10px 0;
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      padding: 4px 0;
       scrollbar-width: thin;
-      scrollbar-color: #e0e0e0 transparent;
+      scrollbar-color: var(--color-border) transparent;
     }
     .nav-scroll::-webkit-scrollbar { width: 3px; }
-    .nav-scroll::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 2px; }
+    .nav-scroll::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
 
-    /* ─── Nav rows ─── */
+    /* Nav rows */
     .nav-item { position: relative; }
-
     .nav-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 12px;
       margin: 1px 8px;
       border-radius: 8px;
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
       color: var(--text-secondary);
-      font-size: 13.5px;
-      line-height: 1.4;
-      position: relative;
+      font-size: 13.5px; line-height: 1.4;
       transition: background var(--transition), color var(--transition);
     }
-    /* Hover — pill bg only, never on click */
     .nav-row:hover  { background: var(--hover-bg); color: var(--text-primary); }
-
-    /* Expanded — caret rotates only, no other visual change */
-
-    /* Active leaf — bold text, no bg */
     .nav-row.active { color: var(--text-primary); font-weight: 600; }
-
-    /* Has-active ancestor — bold text, no bg; filled icon swapped by JS */
     .nav-row.has-active { color: var(--text-primary); font-weight: 600; }
 
-    /* L1 */
-    .l1 > .nav-row { color: var(--text-primary); font-size: 13.5px; }
-
-    /* L1 icon */
+    .l1 > .nav-row { color: var(--text-primary); }
     .nav-icon {
-      flex-shrink: 0;
-      font-size: 16px;
-      width: 18px;
-      text-align: center;
-      color: var(--text-muted);
+      flex-shrink: 0; font-size: 16px; width: 18px;
+      text-align: center; color: var(--text-muted);
       transition: color var(--transition);
     }
     .nav-row:hover .nav-icon,
     .nav-row.has-active .nav-icon,
     .nav-row.active .nav-icon { color: var(--text-primary); }
 
-    /* L2 */
-    .l2 > .nav-row {
-      padding-left: 40px;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
+    .l2 > .nav-row { padding-left: 40px; font-size: 13px; color: var(--text-secondary); }
     .l2 > .nav-row.active,
     .l2 > .nav-row.has-active { color: var(--text-primary); font-weight: 600; }
 
-    /* L3 */
-    .l3 > .nav-row {
-      padding-left: 56px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
+    .l3 > .nav-row { padding-left: 56px; font-size: 12.5px; color: var(--text-muted); }
     .l3 > .nav-row.active,
-    .l3 > .nav-row.has-active { color: var(--text-primary); font-weight: 600; }
-    .l3 > .nav-row:hover,
-    .l3 > .nav-row.active { color: var(--text-primary); }
+    .l3 > .nav-row.has-active,
+    .l3 > .nav-row:hover { color: var(--text-primary); }
+    .l3 > .nav-row.active { font-weight: 600; }
 
-    /* Label */
-    .nav-label {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: opacity var(--transition);
-    }
-
-    /* Caret — smaller than chevron, true ▼ shape */
+    .nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
     .nav-caret {
-      flex-shrink: 0;
-      font-size: 11px;
-      color: var(--text-muted);
+      flex-shrink: 0; font-size: 11px; color: var(--text-muted);
       transition: transform var(--transition), color var(--transition);
     }
     .nav-row.expanded .nav-caret { transform: rotate(180deg); color: var(--text-secondary); }
     .nav-row:hover .nav-caret { color: var(--text-secondary); }
 
-    /* Children */
     .nav-children {
-      overflow: hidden;
-      max-height: 0;
+      overflow: hidden; max-height: 0;
       transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .nav-children.open { max-height: 1000px; }
+    .nav-children.open { max-height: 1200px; }
 
-    /* ─── Collapsed state ─── */
+    /* Collapsed */
     .sidenav.collapsed .nav-label,
     .sidenav.collapsed .nav-caret {
-      opacity: 0;
-      pointer-events: none;
-      flex: none;     /* override flex:1 so it takes no space */
-      width: 0;
-      max-width: 0;
-      overflow: hidden;
+      opacity: 0; pointer-events: none;
+      flex: none; width: 0; max-width: 0; overflow: hidden;
     }
     .sidenav.collapsed .nav-row {
-      justify-content: center;
-      padding: 8px 0;
-      margin: 1px 6px;
-      gap: 0;
+      justify-content: center; padding: 7px 0; margin: 1px 6px; gap: 0;
     }
-    .sidenav.collapsed .nav-icon { width: 18px; font-size: 16px; }
+    .sidenav.collapsed .nav-icon { width: 18px; }
     .sidenav.collapsed .l2,
     .sidenav.collapsed .l3 { display: none; }
     .sidenav.collapsed .nav-children { max-height: 0 !important; }
 
-    /* Tooltip — rendered as a body-level element to escape overflow:hidden */
+    /* Tooltip */
     #navTooltip {
       position: fixed;
       background: #1c1c1c;
       color: #fff;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12.5px; font-weight: 500;
       font-family: var(--font);
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 5px 11px;
+      border-radius: var(--radius-md);
       white-space: nowrap;
       pointer-events: none;
       z-index: 200;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
       opacity: 0;
       transition: opacity 120ms ease;
     }
     #navTooltip.visible { opacity: 1; }
 
-    /* ─── Footer — no rule ─── */
+    /* Footer */
     .nav-footer {
-      padding: 10px;
-      display: flex;
-      justify-content: flex-end;
-      flex-shrink: 0;
+      padding: 10px; display: flex; justify-content: flex-end; flex-shrink: 0;
     }
     .sidenav.collapsed .nav-footer { justify-content: center; }
-
     .collapse-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 7px;
-      border: none;
-      background: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      font-size: 18px;
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      border: none; background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 17px;
       transition: background var(--transition), color var(--transition);
     }
     .collapse-btn:hover { background: var(--hover-bg); color: var(--text-primary); }
-    .collapse-btn i { transition: none; }
 
-    /* ─── Page content ─── */
+    /* ════════════════════════════════════════════
+       PAGE CONTENT
+    ════════════════════════════════════════════ */
     .page-content {
-      margin-left: calc(var(--nav-width) + var(--nav-offset));
+      margin-left: calc(var(--nav-width) + var(--nav-offset) * 2);
+      padding-top: var(--topbar-height);
       min-height: 100vh;
-      padding: 48px 0;
       transition: margin-left var(--transition);
     }
     .page-content.nav-collapsed {
-      margin-left: calc(var(--nav-collapsed-width) + var(--nav-offset));
+      margin-left: calc(var(--nav-collapsed-width) + var(--nav-offset) * 2);
     }
+
+    /* Inner page (non-home) */
     .content-inner {
       max-width: 780px;
       margin: 0 auto;
-      padding: 0 32px;
+      padding: 32px 40px 80px;
     }
 
-    /* Content typography */
+    /* Inner page typography */
     .breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; }
-    .breadcrumb span { margin: 0 5px; }
-    h1 { font-size: 34px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; letter-spacing: -0.5px; }
-    .body-text { font-size: 15px; line-height: 1.75; color: var(--text-secondary); margin-bottom: 18px; }
+    .breadcrumb span { margin: 0 4px; }
+    h1 { font-size: 32px; font-weight: 700; color: var(--color-text); margin-bottom: 18px; letter-spacing: -0.5px; }
+    .body-text { font-size: 15px; line-height: 1.75; color: var(--color-text-2); margin-bottom: 18px; }
+
     .demo-block {
-      background: #f5f3ff;
-      border-radius: 12px;
+      background: var(--color-primary-subtle);
+      border-radius: var(--radius-lg);
       padding: 48px 32px;
       margin: 32px 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
     }
+    [data-mode="dark"] .demo-block { background: var(--color-surface-2); }
+
     .btn {
-      padding: 10px 22px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      font-family: var(--font);
-      transition: opacity 0.15s;
+      padding: 9px 20px; border-radius: var(--radius-md);
+      font-size: 13.5px; font-weight: 500; cursor: pointer;
+      font-family: var(--font); transition: opacity 0.15s;
     }
-    .btn:hover { opacity: 0.85; }
-    .btn-outline { background: transparent; border: 1.5px solid #111; color: #111; }
-    .btn-primary { background: #6b21e8; color: #fff; border: none; }
+    .btn:hover { opacity: 0.82; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--color-text); color: var(--color-text); }
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inv); border: none; }
+
     .tab-bar {
-      display: flex;
-      gap: 4px;
-      margin: 32px 0 0;
+      display: flex; gap: 2px; margin: 32px 0 0;
       border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      scrollbar-width: none;
+      overflow-x: auto; scrollbar-width: none;
     }
     .tab-bar::-webkit-scrollbar { display: none; }
     .tab {
-      padding: 8px 16px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-      cursor: pointer;
-      border: none;
-      background: none;
-      font-family: var(--font);
-      margin-bottom: -1px;
-      border-bottom: 2px solid transparent;
-      transition: color 0.15s;
-      white-space: nowrap;
-      flex-shrink: 1;
-      min-width: 60px;
+      padding: 8px 14px; font-size: 13px; color: var(--text-muted);
+      cursor: pointer; border: none; background: none; font-family: var(--font);
+      margin-bottom: -1px; border-bottom: 2px solid transparent;
+      transition: color 0.15s; white-space: nowrap;
     }
     .tab:hover { color: var(--text-primary); }
-    .tab.active { color: #6b21e8; font-weight: 600; border-bottom-color: #6b21e8; }
-    .changelog { }
-    .changelog-entry { padding: 32px 0; border-bottom: 1px solid var(--border); }
-    .changelog-entry h2 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
-    .changelog-entry .date { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
-    .changelog-entry a { color: #6b21e8; font-size: 14px; text-decoration: none; font-weight: 500; }
-    .changelog-entry p { font-size: 13.5px; color: var(--text-secondary); margin-top: 4px; }
+    .tab.active { color: var(--color-primary); font-weight: 600; border-bottom-color: var(--color-primary); }
 
-    /* ─── Mobile overlay ─── */
+    .changelog-entry { padding: 28px 0; border-bottom: 1px solid var(--border); }
+    .changelog-entry h2 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: var(--color-text); }
+    .changelog-entry .date { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .changelog-entry a { color: var(--color-primary); font-size: 13.5px; text-decoration: none; font-weight: 500; }
+    .changelog-entry p { font-size: 13.5px; color: var(--color-text-2); margin-top: 4px; }
+
+    /* ════════════════════════════════════════════
+       HOME PAGE
+    ════════════════════════════════════════════ */
+    .home-page { padding-bottom: 80px; }
+
+    /* Section wrapper — caps width, consistent padding */
+    .section {
+      padding: 56px 56px 0;
+    }
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) { .section { padding: 44px 36px 0; } }
+
+    .section-label {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--color-text-3);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 24px; font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+    .section-sub {
+      font-size: 14px; color: var(--color-text-2);
+      margin-bottom: 28px; line-height: 1.6;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg,
+        var(--color-hero-bg) 0%,
+        var(--color-hero-mid) 55%,
+        var(--color-hero-fg) 100%);
+      transition: background var(--transition);
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 72px 56px 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; padding: 52px 36px; gap: 36px; }
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 1.8px;
+      text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: 44px; font-weight: 800; color: #fff;
+      line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 18px;
+    }
+    .hero-sub {
+      font-size: 15px; line-height: 1.7;
+      color: rgba(255,255,255,0.62); margin-bottom: 36px; max-width: 420px;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-btn {
+      padding: 11px 22px; border-radius: var(--radius-md);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      font-family: var(--font); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .hero-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .hero-btn-primary { background: #fff; color: var(--color-hero-bg); border: none; }
+    .hero-btn-ghost {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Chart card */
+    .hero-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      backdrop-filter: blur(12px);
+    }
+    .hero-card-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: rgba(255,255,255,0.38); margin-bottom: 8px;
+    }
+    .hero-card-value { font-size: 36px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .hero-card-change { font-size: 12px; color: var(--color-success-inv); margin-bottom: 24px; }
+    .mini-chart { width: 100%; height: 84px; }
+
+    /* ── Widget strip ── */
+    .widget-strip {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 16px;
+    }
+    @media (max-width: 680px) { .widget-strip { grid-template-columns: 1fr; } }
+
+    .widget-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .widget-card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+      transform: translateY(-2px);
+    }
+    [data-mode="dark"] .widget-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+
+    .widget-icon {
+      width: 38px; height: 38px; border-radius: var(--radius-md);
+      background: var(--color-primary-subtle);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-primary); font-size: 19px; margin-bottom: 16px;
+      transition: background var(--transition), color var(--transition);
+    }
+    [data-mode="dark"] .widget-icon { background: var(--color-surface-hover); }
+    .widget-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--color-text-3); margin-bottom: 6px;
+    }
+    .widget-value { font-size: 30px; font-weight: 800; color: var(--color-text); margin-bottom: 4px; letter-spacing: -0.5px; }
+    .widget-change { font-size: 12px; font-weight: 500; }
+    .widget-change.up   { color: var(--color-success-text); }
+    .widget-change.down { color: var(--color-error-text); }
+
+    /* ── Explore section ── */
+    .explore-category { margin-bottom: 40px; }
+    .explore-category-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.9px; color: var(--color-text-3);
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .tiles-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+    }
+    @media (max-width: 620px) { .tiles-grid { grid-template-columns: 1fr 1fr; } }
+
+    .tile {
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      cursor: pointer;
+      display: flex; flex-direction: column; gap: 7px;
+      min-height: 108px;
+      transition: opacity 0.15s, transform 0.2s;
+      text-decoration: none;
+      position: relative; overflow: hidden;
+    }
+    .tile:hover { opacity: 0.91; transform: translateY(-2px); }
+    .tile-dark  { background: var(--color-tile-dark); }
+    .tile-mid   { background: var(--color-tile-mid); }
+    .tile-light { background: var(--color-tile-light); }
+    .tile-surface {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+    }
+    .tile-icon  { font-size: 22px; color: rgba(255,255,255,0.88); }
+    .tile-name  { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+    .tile-desc  { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.4; }
+    .tile-surface .tile-icon { color: var(--color-primary); }
+    .tile-surface .tile-name { color: var(--color-text); }
+    .tile-surface .tile-desc { color: var(--color-text-2); }
+    .tile-arrow {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 13px; color: rgba(255,255,255,0.28);
+      transition: color 0.15s, transform 0.15s;
+    }
+    .tile:hover .tile-arrow { color: rgba(255,255,255,0.7); transform: translate(2px,-2px); }
+    .tile-surface .tile-arrow { color: var(--color-text-3); }
+    .tile-surface:hover .tile-arrow { color: var(--color-primary); }
+
+    /* ── Resources ── */
+    .resources-grid {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    }
+    @media (max-width: 780px) { .resources-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .resources-grid { grid-template-columns: 1fr; } }
+
+    .resource-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      cursor: pointer; text-decoration: none; display: block;
+      transition: box-shadow 0.2s, transform 0.2s, border-color 0.15s;
+    }
+    .resource-card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+    [data-mode="dark"] .resource-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .resource-icon { font-size: 22px; color: var(--color-primary); margin-bottom: 12px; display: block; }
+    .resource-title { font-size: 13.5px; font-weight: 700; color: var(--color-text); margin-bottom: 5px; }
+    .resource-desc { font-size: 12.5px; color: var(--color-text-2); line-height: 1.5; }
+
+    /* ── Footer ── */
+    .home-footer {
+      margin-top: 72px;
+      padding: 28px 56px;
+      border-top: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+    }
+    @media (max-width: 860px) { .home-footer { padding: 28px 36px; } }
+    .footer-logo { display: flex; align-items: center; gap: 9px; }
+    .footer-logo-mark {
+      width: 26px; height: 26px; background: var(--color-primary);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-inv); font-size: 11px; font-weight: 700;
+      transition: background var(--transition);
+    }
+    .footer-brand { font-size: 13.5px; font-weight: 600; color: var(--color-text); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a {
+      font-size: 13px; color: var(--color-text-2);
+      text-decoration: none; transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--color-primary); }
+    .footer-copy { font-size: 12px; color: var(--color-text-3); }
+
+    /* ════════════════════════════════════════════
+       MOBILE OVERLAY & HEADER
+    ════════════════════════════════════════════ */
     .mobile-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      z-index: 25;
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: 25;
     }
     .mobile-overlay.active { display: block; }
 
-    /* ─── Mobile header ─── */
     .mobile-header {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: 54px;
-      background: #fff;
-      padding: 0 16px;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      z-index: 40;
+      display: none; position: fixed;
+      top: 0; left: 0; right: 0; height: 52px;
+      background: #111; padding: 0 16px;
+      align-items: center; gap: 10px;
+      z-index: 55; border-bottom: 1px solid rgba(255,255,255,0.07);
     }
-    .mobile-logo { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .mobile-logo { font-size: 14px; font-weight: 600; color: #fff; flex: 1; }
     .hamburger {
-      flex-shrink: 0;
-      width: 36px; height: 36px;
+      flex-shrink: 0; width: 34px; height: 34px;
       border: none; background: none; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      border-radius: 7px;
-      color: var(--text-secondary);
-      font-size: 18px;
+      border-radius: var(--radius-sm);
+      color: rgba(255,255,255,0.7); font-size: 19px;
       transition: background var(--transition);
     }
-    .hamburger:hover { background: var(--hover-bg); }
+    .hamburger:hover { background: rgba(255,255,255,0.1); }
 
-    /* ─── Responsive ─── */
-    @media (max-width: 900px) {
-      :root { --nav-width: 228px; }
-    }
+    /* ════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════ */
+    @media (max-width: 1000px) { :root { --nav-width: 232px; } }
 
     @media (max-width: 680px) {
+      .topbar { display: none; }
       .mobile-header { display: flex; }
-      body { padding-top: 54px; }
+      body { padding-top: 52px; }
       .sidenav {
-        left: 0; top: 54px; bottom: 0;
+        left: 0; top: 52px; bottom: 0;
         border-radius: 0 var(--nav-radius) var(--nav-radius) 0;
         width: 280px !important;
         transform: translateX(-100%);
         transition: transform var(--transition);
       }
       .sidenav.mobile-open { transform: translateX(0); }
-      .sidenav.collapsed.mobile-open .nav-label { opacity: 1; width: auto; pointer-events: auto; }
+      .sidenav.collapsed.mobile-open .nav-label { opacity: 1; width: auto; pointer-events: auto; flex: 1; }
       .sidenav.collapsed.mobile-open .nav-caret { opacity: 1; width: auto; pointer-events: auto; }
-      .sidenav.collapsed.mobile-open .nav-row { justify-content: flex-start; padding: 8px 12px; gap: 10px; }
-      .sidenav.collapsed.mobile-open .nav-icon { width: 18px; font-size: 16px; }
+      .sidenav.collapsed.mobile-open .nav-row { justify-content: flex-start; padding: 7px 12px; gap: 10px; }
       .sidenav.collapsed.mobile-open .l2,
       .sidenav.collapsed.mobile-open .l3 { display: block; }
-      .sidenav.collapsed.mobile-open .nav-children.open { max-height: 1000px !important; }
+      .sidenav.collapsed.mobile-open .nav-children.open { max-height: 1200px !important; }
       .nav-footer { display: none; }
       .page-content, .page-content.nav-collapsed {
         margin-left: 0 !important;
-        padding: 24px 20px;
+        padding-top: 52px !important;
       }
+      .hero-title { font-size: 34px; }
+      .section { padding: 36px 24px 0; }
+      .home-footer { padding: 24px; }
     }
   </style>
 </head>
 <body>
 
+<!-- Mobile header -->
 <header class="mobile-header">
   <button class="hamburger" id="hamburger" aria-label="Open menu">
     <i class="ri ri-menu-line"></i>
   </button>
-  <span class="mobile-logo">Design System</span>
+  <span class="mobile-logo">Hamilton DS</span>
+</header>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="topbar-logo">H</div>
+  <span class="topbar-brand">Hamilton Design System</span>
+  <div class="topbar-search">
+    <i class="ri ri-search-line"></i>
+    <input type="text" placeholder="Search components, tokens…" />
+  </div>
+  <div class="topbar-right">
+    <div class="theme-swatches" id="swatches">
+      <div class="swatch swatch-wove active" title="Wove (Purple)" onclick="setTheme('wove')"></div>
+      <div class="swatch swatch-blue" title="Blue" onclick="setTheme('blue')"></div>
+      <div class="swatch swatch-three" title="Three (Teal)" onclick="setTheme('three')"></div>
+    </div>
+    <div class="topbar-divider"></div>
+    <button class="topbar-btn" id="modeToggle" onclick="toggleMode()" title="Toggle dark mode">
+      <i class="ri ri-moon-line" id="modeIcon"></i>
+    </button>
+    <div class="topbar-divider"></div>
+    <a class="topbar-link" href="#">Help</a>
+  </div>
 </header>
 
 <div class="mobile-overlay" id="overlay"></div>
 <div id="navTooltip"></div>
 
-<!-- ─── Floating side nav ─── -->
+<!-- ─── Side nav ─── -->
 <nav class="sidenav" id="sidenav" aria-label="Main navigation">
+
+  <!-- Brand header -->
+  <div class="nav-header">
+    <div class="nav-header-mark">H</div>
+    <span class="nav-header-name">Hamilton DS</span>
+    <span class="nav-header-version">v2.4</span>
+  </div>
+
   <div class="nav-scroll">
 
     <!-- Home -->
@@ -386,6 +844,26 @@
       <div class="nav-row" data-tip="Home" data-icon="home" onclick="setActive(this)">
         <i class="ri ri-home-line nav-icon"></i>
         <span class="nav-label">Home</span>
+      </div>
+    </div>
+
+    <!-- Get started -->
+    <div class="nav-item l1">
+      <div class="nav-row" data-tip="Get started" data-icon="rocket" onclick="toggleExpand(this)">
+        <i class="ri ri-rocket-line nav-icon"></i>
+        <span class="nav-label">Get started</span>
+        <i class="ri ri-arrow-down-s-line nav-caret"></i>
+      </div>
+      <div class="nav-children">
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Overview</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">For designers</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">For developers</span></div></div>
+        <div class="nav-item l2">
+          <div class="nav-row" onclick="window.open('https://figma.com','_blank')">
+            <span class="nav-label">Open in Figma</span>
+            <i class="ri ri-external-link-line" style="font-size:11px;color:var(--text-muted);flex-shrink:0;"></i>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -398,11 +876,11 @@
       </div>
       <div class="nav-children">
         <div class="nav-item l2">
-          <div class="nav-row expanded" onclick="toggleExpand(this)">
+          <div class="nav-row" onclick="toggleExpand(this)">
             <span class="nav-label">Design tokens</span>
             <i class="ri ri-arrow-down-s-line nav-caret"></i>
           </div>
-          <div class="nav-children open">
+          <div class="nav-children">
             <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Colour tokens</span></div></div>
             <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Spacing tokens</span></div></div>
             <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Typography tokens</span></div></div>
@@ -412,6 +890,7 @@
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Colour</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Typography</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Iconography</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Motion</span></div></div>
       </div>
     </div>
 
@@ -426,6 +905,7 @@
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Grid system</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Page templates</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Responsive</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Spacing</span></div></div>
       </div>
     </div>
 
@@ -450,10 +930,25 @@
             <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Split button</span></div></div>
           </div>
         </div>
-        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Inputs</span></div></div>
+        <div class="nav-item l2">
+          <div class="nav-row" onclick="toggleExpand(this)">
+            <span class="nav-label">Inputs</span>
+            <i class="ri ri-arrow-down-s-line nav-caret"></i>
+          </div>
+          <div class="nav-children">
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Text field</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Select</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Checkbox</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Radio</span></div></div>
+            <div class="nav-item l3"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Toggle</span></div></div>
+          </div>
+        </div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Modals</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Notifications</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Tooltips</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Navigation</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Cards</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Badges</span></div></div>
       </div>
     </div>
 
@@ -468,6 +963,7 @@
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Basic table</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Data table</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Sortable</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Expandable rows</span></div></div>
       </div>
     </div>
 
@@ -481,7 +977,9 @@
       <div class="nav-children">
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Line chart</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Bar chart</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Area chart</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Donut chart</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Sparkline</span></div></div>
       </div>
     </div>
 
@@ -496,6 +994,8 @@
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Forms</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Empty states</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Loading</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Error states</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Filtering</span></div></div>
       </div>
     </div>
 
@@ -510,12 +1010,12 @@
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Figma plugin</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Tokens</span></div></div>
         <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">Storybook</span></div></div>
+        <div class="nav-item l2"><div class="nav-row" onclick="setActive(this)"><span class="nav-label">VS Code ext.</span></div></div>
       </div>
     </div>
 
   </div>
 
-  <!-- Collapse toggle — icon only, no rule -->
   <div class="nav-footer">
     <button class="collapse-btn" id="collapseBtn" onclick="toggleCollapse()" aria-label="Collapse navigation">
       <i class="ri ri-sidebar-fold-line" id="collapseIcon"></i>
@@ -525,57 +1025,29 @@
 
 <!-- ─── Page content ─── -->
 <main class="page-content" id="pageContent">
-  <div class="content-inner">
-    <p class="breadcrumb">Components <span>/</span> Buttons <span>/</span> Button</p>
-    <h1>Button</h1>
-    <p class="body-text">Primary buttons hold the highest priority within our design system. Their usage should be deliberate and sparing, ideally limited to one per screen to maintain focus.</p>
-    <p class="body-text">Secondary buttons, on the other hand, serve as a less prominent alternative, often complementing primary actions or presented in groups of equitable choices.</p>
-
-    <div class="demo-block">
-      <button class="btn btn-outline">Cancel</button>
-      <button class="btn btn-primary">Submit</button>
-    </div>
-
-    <div class="tab-bar">
-      <button class="tab" onclick="setTab(this)">Overview</button>
-      <button class="tab" onclick="setTab(this)">Properties</button>
-      <button class="tab" onclick="setTab(this)">Examples</button>
-      <button class="tab" onclick="setTab(this)">A11y</button>
-      <button class="tab active" onclick="setTab(this)">Change log</button>
-    </div>
-
-    <div class="changelog">
-      <div class="changelog-entry">
-        <h2>2.4.4</h2>
-        <p class="date">August 15, 2026</p>
-        <a href="#">DS-2501</a> Button Aria label and Aria Control receiving random numbers
-        <p>Fixed aria label autogenerated text to ensure IDs are delivered with the values.</p>
-      </div>
-      <div class="changelog-entry">
-        <h2>2.4.1</h2>
-        <p class="date">June 8, 2026</p>
-        <a href="#">DS-2442</a> Button semantic variables mapped
-        <p>Added semantic variables for several buttons to improve theme mapping capabilities.</p>
-      </div>
-      <div class="changelog-entry">
-        <h2>2.4.0</h2>
-        <p class="date">April 2, 2026</p>
-        <a href="#">DS-2391</a> New button variants added
-        <p>Ghost and link variants are now available across all button sizes.</p>
-      </div>
-    </div>
+  <div id="homeView"></div>
+  <div id="innerView" style="display:none;">
+    <div class="content-inner" id="innerContent"></div>
   </div>
 </main>
 
 <script>
-  const sidenav = document.getElementById('sidenav');
-  const navTooltip = document.getElementById('navTooltip');
-  const pageContent = document.getElementById('pageContent');
-  const overlay = document.getElementById('overlay');
-  const hamburger = document.getElementById('hamburger');
+  /* ── DOM refs ── */
+  const sidenav      = document.getElementById('sidenav');
+  const navTooltip   = document.getElementById('navTooltip');
+  const pageContent  = document.getElementById('pageContent');
+  const overlay      = document.getElementById('overlay');
+  const hamburger    = document.getElementById('hamburger');
   const collapseIcon = document.getElementById('collapseIcon');
-  let isCollapsed = false;
+  const homeView     = document.getElementById('homeView');
+  const innerView    = document.getElementById('innerView');
+  const innerContent = document.getElementById('innerContent');
 
+  let isCollapsed  = false;
+  let currentTheme = 'wove';
+  let currentMode  = 'light';
+
+  /* ── Icon helpers ── */
   function setIconFilled(row, filled) {
     const icon = row.querySelector('.nav-icon');
     if (!icon) return;
@@ -584,35 +1056,29 @@
     icon.className = `ri ri-${name}-${filled ? 'fill' : 'line'} nav-icon`;
   }
 
+  /* ── Expand/collapse nav section ── */
   function toggleExpand(row) {
     const children = row.nextElementSibling;
     if (!children?.classList.contains('nav-children')) return;
-
     if (isCollapsed) {
-      // Expand the nav and open this section simultaneously
       toggleCollapse();
       row.classList.add('expanded');
       children.classList.add('open');
       navTooltip.classList.remove('visible');
       return;
     }
-
     const opening = !children.classList.contains('open');
     row.classList.toggle('expanded', opening);
     children.classList.toggle('open', opening);
   }
 
+  /* ── Set active leaf ── */
   function setActive(row) {
-    // If collapsed, expand the nav first
-    if (isCollapsed) {
-      toggleCollapse();
-      navTooltip.classList.remove('visible');
-    }
+    if (isCollapsed) { toggleCollapse(); navTooltip.classList.remove('visible'); }
 
-    // Clear active + has-active, reset all icons
     document.querySelectorAll('.nav-row.active').forEach(r => {
       r.classList.remove('active');
-      if (r.dataset.icon) setIconFilled(r, false); // reset L1 leaf icons
+      if (r.dataset.icon) setIconFilled(r, false);
     });
     document.querySelectorAll('.nav-row.has-active').forEach(r => {
       r.classList.remove('has-active');
@@ -620,17 +1086,14 @@
     });
 
     row.classList.add('active');
-
-    // If the active row is itself an L1 leaf with an icon, fill it directly
     if (row.dataset.icon && row.closest('.l1') === row.parentElement) {
       setIconFilled(row, true);
     }
 
-    // Walk up and collect ancestor nav-children + mark ancestor rows
     const ancestorChildren = new Set();
-    let el = row.parentElement; // nav-item
+    let el = row.parentElement;
     while (el) {
-      const childrenEl = el.parentElement; // nav-children
+      const childrenEl = el.parentElement;
       if (!childrenEl?.classList.contains('nav-children')) break;
       ancestorChildren.add(childrenEl);
       const parentItem = childrenEl.parentElement;
@@ -643,25 +1106,119 @@
       el = parentItem;
     }
 
-    // Collapse all open sections not in the ancestor path
     document.querySelectorAll('.nav-children.open').forEach(childrenEl => {
       if (!ancestorChildren.has(childrenEl)) {
         childrenEl.classList.remove('open');
         const siblingRow = childrenEl.previousElementSibling;
-        if (siblingRow?.classList.contains('nav-row')) {
-          siblingRow.classList.remove('expanded');
-        }
+        if (siblingRow?.classList.contains('nav-row')) siblingRow.classList.remove('expanded');
       }
     });
 
-    updatePage(row);
+    const label = row.querySelector('.nav-label').textContent.trim();
+    if (label === 'Home') {
+      renderHomePage();
+    } else {
+      renderInnerPage(row);
+    }
+
     if (window.innerWidth <= 680) closeMobileNav();
   }
 
-  function updatePage(row) {
-    const label = row.querySelector('.nav-label').textContent.trim();
+  /* ── Theme ── */
+  function setTheme(theme) {
+    currentTheme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.swatch-${theme}`)?.classList.add('active');
+    if (homeView.style.display !== 'none') renderHomePage();
+  }
 
-    // Build breadcrumb by walking up ancestor nav-rows
+  /* ── Dark mode ── */
+  function toggleMode() {
+    currentMode = currentMode === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-mode', currentMode);
+    document.getElementById('modeIcon').className =
+      currentMode === 'dark' ? 'ri ri-sun-line' : 'ri ri-moon-line';
+  }
+
+  /* ── Collapse ── */
+  function toggleCollapse() {
+    isCollapsed = !isCollapsed;
+    sidenav.classList.toggle('collapsed', isCollapsed);
+    pageContent.classList.toggle('nav-collapsed', isCollapsed);
+    collapseIcon.className = isCollapsed
+      ? 'ri ri-sidebar-unfold-line'
+      : 'ri ri-sidebar-fold-line';
+  }
+
+  /* ── Tab bar ── */
+  function setTab(btn) {
+    btn.closest('.tab-bar').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  /* ── Mobile ── */
+  function openMobileNav() {
+    sidenav.classList.add('mobile-open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    hamburger.querySelector('i').className = 'ri ri-close-line';
+  }
+  function closeMobileNav() {
+    sidenav.classList.remove('mobile-open');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    hamburger.querySelector('i').className = 'ri ri-menu-line';
+  }
+  hamburger.addEventListener('click', () =>
+    sidenav.classList.contains('mobile-open') ? closeMobileNav() : openMobileNav()
+  );
+  overlay.addEventListener('click', closeMobileNav);
+
+  /* ── Tooltip ── */
+  sidenav.addEventListener('mouseover', e => {
+    if (!isCollapsed) return;
+    const row = e.target.closest('.l1 > .nav-row[data-tip]');
+    if (!row) return;
+    const rect = row.getBoundingClientRect();
+    navTooltip.textContent = row.dataset.tip;
+    navTooltip.style.left  = (rect.right + 10) + 'px';
+    navTooltip.style.top   = (rect.top + rect.height / 2) + 'px';
+    navTooltip.style.transform = 'translateY(-50%)';
+    navTooltip.classList.add('visible');
+  });
+  sidenav.addEventListener('mouseout', e => {
+    if (!e.target.closest('.l1 > .nav-row[data-tip]')) return;
+    navTooltip.classList.remove('visible');
+  });
+
+  /* ── Navigate to a nav item by label (used by home page tiles) ── */
+  function navToLabel(label) {
+    const allRows = document.querySelectorAll('.nav-row');
+    for (const row of allRows) {
+      const lbl = row.querySelector('.nav-label');
+      if (lbl && lbl.textContent.trim() === label) {
+        let p = row.parentElement;
+        while (p) {
+          const childrenEl = p.parentElement;
+          if (!childrenEl?.classList.contains('nav-children')) break;
+          childrenEl.classList.add('open');
+          const parentRow = childrenEl.previousElementSibling;
+          if (parentRow?.classList.contains('nav-row')) parentRow.classList.add('expanded');
+          p = childrenEl.parentElement;
+        }
+        setActive(row);
+        return;
+      }
+    }
+  }
+
+  /* ── Inner page renderer ── */
+  function renderInnerPage(row) {
+    homeView.style.display  = 'none';
+    innerView.style.display = 'block';
+
+    const label = row.querySelector('.nav-label').textContent.trim();
     const crumbs = [];
     let el = row.parentElement;
     while (el) {
@@ -679,7 +1236,7 @@
       .map((c, i, arr) => i < arr.length - 1 ? `<span>${c}</span>` : c)
       .join(' <span>/</span> ');
 
-    document.querySelector('.content-inner').innerHTML = `
+    innerContent.innerHTML = `
       <p class="breadcrumb">${crumbHtml}</p>
       <h1>${label}</h1>
       <p class="body-text">${label} components hold a clear role within the design system. Their usage should be consistent and purposeful, following the guidelines outlined below.</p>
@@ -697,78 +1254,229 @@
       </div>
       <div class="changelog">
         <div class="changelog-entry">
-          <h2>2.4.4</h2>
-          <p class="date">August 15, 2026</p>
-          <a href="#">DS-2501</a> ${label} — Aria label and Aria Control receiving random numbers
-          <p>Fixed aria label autogenerated text to ensure IDs are delivered with the values.</p>
+          <h2>2.4.4</h2><p class="date">August 15, 2026</p>
+          <a href="#">DS-2501</a> ${label} — Aria label and Aria Control fix
+          <p>Fixed aria label autogenerated text to ensure IDs are delivered with the correct values.</p>
         </div>
         <div class="changelog-entry">
-          <h2>2.4.1</h2>
-          <p class="date">June 8, 2026</p>
+          <h2>2.4.1</h2><p class="date">June 8, 2026</p>
           <a href="#">DS-2442</a> ${label} — Semantic variables mapped
           <p>Added semantic variables to improve theme mapping capabilities.</p>
         </div>
         <div class="changelog-entry">
-          <h2>2.4.0</h2>
-          <p class="date">April 2, 2026</p>
+          <h2>2.4.0</h2><p class="date">April 2, 2026</p>
           <a href="#">DS-2391</a> New ${label} variants added
           <p>Ghost and link variants are now available across all sizes.</p>
         </div>
       </div>`;
 
-    // Scroll content back to top
-    pageContent.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
 
-  function toggleCollapse() {
-    isCollapsed = !isCollapsed;
-    sidenav.classList.toggle('collapsed', isCollapsed);
-    pageContent.classList.toggle('nav-collapsed', isCollapsed);
-    collapseIcon.className = isCollapsed
-      ? 'ri ri-sidebar-unfold-line'
-      : 'ri ri-sidebar-fold-line';
+  /* ── Home page renderer ── */
+  function renderHomePage() {
+    homeView.style.display  = 'block';
+    innerView.style.display = 'none';
+
+    homeView.innerHTML = `
+    <div class="home-page">
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-inner">
+          <div>
+            <p class="hero-eyebrow">Hamilton Design System</p>
+            <h2 class="hero-title">Build with clarity.<br>Ship with confidence.</h2>
+            <p class="hero-sub">A unified foundation of components, tokens and patterns for every Hamilton product — from first prototype to production.</p>
+            <div class="hero-actions">
+              <button class="hero-btn hero-btn-primary" onclick="navToLabel('Overview')">
+                <i class="ri ri-rocket-line"></i> Get started
+              </button>
+              <a class="hero-btn hero-btn-ghost" href="https://figma.com" target="_blank">
+                <i class="ri ri-pencil-ruler-2-line"></i> Open in Figma
+              </a>
+            </div>
+          </div>
+          <div>
+            <div class="hero-card">
+              <p class="hero-card-label">Components shipped</p>
+              <p class="hero-card-value">148</p>
+              <p class="hero-card-change">↑ 12 this quarter</p>
+              <svg class="mini-chart" viewBox="0 0 300 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polyline points="0,72 50,58 100,62 150,40 190,34 230,22 270,14 300,8"
+                  stroke="var(--color-chart-1)" stroke-width="2.5" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="0,80 50,74 100,78 150,66 190,63 230,54 270,48 300,42"
+                  stroke="var(--color-chart-2)" stroke-width="2" stroke-dasharray="4 3" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="300" cy="8"  r="4" fill="var(--color-chart-1)"/>
+                <circle cx="300" cy="42" r="4" fill="var(--color-chart-2)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats strip -->
+      <section class="section">
+        <div class="section-inner">
+          <div class="widget-strip">
+            <div class="widget-card">
+              <div class="widget-icon"><i class="ri ri-puzzle-line"></i></div>
+              <p class="widget-label">Components</p>
+              <p class="widget-value">148</p>
+              <p class="widget-change up">↑ 12 new this quarter</p>
+            </div>
+            <div class="widget-card">
+              <div class="widget-icon"><i class="ri ri-pantone-line"></i></div>
+              <p class="widget-label">Design tokens</p>
+              <p class="widget-value">640</p>
+              <p class="widget-change up">↑ 38 added</p>
+            </div>
+            <div class="widget-card">
+              <div class="widget-icon"><i class="ri ri-git-branch-line"></i></div>
+              <p class="widget-label">Open issues</p>
+              <p class="widget-value">7</p>
+              <p class="widget-change down">↓ 3 from last week</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Explore -->
+      <section class="section">
+        <div class="section-inner">
+          <p class="section-label">Browse</p>
+          <p class="section-title">Explore Hamilton</p>
+          <p class="section-sub">Jump into components, tokens, patterns and more.</p>
+
+          <div class="explore-category">
+            <p class="explore-category-title">Core foundations</p>
+            <div class="tiles-grid">
+              <div class="tile tile-dark" onclick="navToLabel('Colour')">
+                <i class="ri ri-palette-line tile-icon"></i>
+                <p class="tile-name">Colour</p>
+                <p class="tile-desc">Semantic & base palettes</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+              <div class="tile tile-mid" onclick="navToLabel('Typography')">
+                <i class="ri ri-text tile-icon"></i>
+                <p class="tile-name">Typography</p>
+                <p class="tile-desc">Type scale & styles</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+              <div class="tile tile-light" onclick="navToLabel('Iconography')">
+                <i class="ri ri-shapes-line tile-icon"></i>
+                <p class="tile-name">Iconography</p>
+                <p class="tile-desc">Icon library & usage</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="explore-category">
+            <p class="explore-category-title">Components</p>
+            <div class="tiles-grid">
+              <div class="tile tile-mid" onclick="navToLabel('Button')">
+                <i class="ri ri-cursor-line tile-icon"></i>
+                <p class="tile-name">Buttons</p>
+                <p class="tile-desc">Primary, ghost & icon</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+              <div class="tile tile-light" onclick="navToLabel('Text field')">
+                <i class="ri ri-input-method-line tile-icon"></i>
+                <p class="tile-name">Inputs</p>
+                <p class="tile-desc">Text, select, toggle</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+              <div class="tile tile-dark" onclick="navToLabel('Cards')">
+                <i class="ri ri-layout-cards-line tile-icon"></i>
+                <p class="tile-name">Cards</p>
+                <p class="tile-desc">Content containers</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="explore-category">
+            <p class="explore-category-title">Data &amp; patterns</p>
+            <div class="tiles-grid">
+              <div class="tile tile-light" onclick="navToLabel('Data table')">
+                <i class="ri ri-table-line tile-icon"></i>
+                <p class="tile-name">Tables</p>
+                <p class="tile-desc">Data display & sorting</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+              <div class="tile tile-dark" onclick="navToLabel('Line chart')">
+                <i class="ri ri-line-chart-line tile-icon"></i>
+                <p class="tile-name">Charts</p>
+                <p class="tile-desc">Line, bar, donut</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+              <div class="tile tile-mid" onclick="navToLabel('Forms')">
+                <i class="ri ri-file-list-3-line tile-icon"></i>
+                <p class="tile-name">Patterns</p>
+                <p class="tile-desc">Forms, loading, errors</p>
+                <i class="ri ri-arrow-right-up-line tile-arrow"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resources -->
+      <section class="section">
+        <div class="section-inner">
+          <p class="section-label">Toolkit</p>
+          <p class="section-title">Resources</p>
+          <p class="section-sub">Everything you need to design and build with Hamilton.</p>
+          <div class="resources-grid">
+            <a class="resource-card" href="https://figma.com" target="_blank">
+              <i class="ri ri-pencil-ruler-2-line resource-icon"></i>
+              <p class="resource-title">Figma library</p>
+              <p class="resource-desc">Access the component &amp; token library in Figma.</p>
+            </a>
+            <a class="resource-card" href="#" onclick="navToLabel('Storybook');return false;">
+              <i class="ri ri-book-open-line resource-icon"></i>
+              <p class="resource-title">Storybook</p>
+              <p class="resource-desc">Live component playground with code examples.</p>
+            </a>
+            <a class="resource-card" href="#" onclick="navToLabel('Design tokens');return false;">
+              <i class="ri ri-coin-line resource-icon"></i>
+              <p class="resource-title">Design tokens</p>
+              <p class="resource-desc">Raw token values for colour, spacing &amp; more.</p>
+            </a>
+            <a class="resource-card" href="#" onclick="navToLabel('For developers');return false;">
+              <i class="ri ri-code-s-slash-line resource-icon"></i>
+              <p class="resource-title">Developer docs</p>
+              <p class="resource-desc">Installation, usage and API reference.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="home-footer">
+        <div class="footer-logo">
+          <div class="footer-logo-mark">H</div>
+          <span class="footer-brand">Hamilton Design System</span>
+        </div>
+        <div class="footer-links">
+          <a href="#">Changelog</a>
+          <a href="#">GitHub</a>
+          <a href="#">Figma</a>
+          <a href="#">Contact</a>
+        </div>
+        <p class="footer-copy">© 2026 Hamilton. All rights reserved.</p>
+      </footer>
+
+    </div>`;
+
+    window.scrollTo(0, 0);
   }
 
-  function setTab(btn) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  function openMobileNav() {
-    sidenav.classList.add('mobile-open');
-    overlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    hamburger.querySelector('i').className = 'ri ri-close-line';
-  }
-  function closeMobileNav() {
-    sidenav.classList.remove('mobile-open');
-    overlay.classList.remove('active');
-    document.body.style.overflow = '';
-    hamburger.querySelector('i').className = 'ri ri-menu-line';
-  }
-
-  // Tooltip for collapsed nav — body-level to escape overflow:hidden
-  sidenav.addEventListener('mouseover', e => {
-    if (!isCollapsed) return;
-    const row = e.target.closest('.l1 > .nav-row[data-tip]');
-    if (!row) return;
-    const rect = row.getBoundingClientRect();
-    navTooltip.textContent = row.dataset.tip;
-    navTooltip.style.left = (rect.right + 10) + 'px';
-    navTooltip.style.top = (rect.top + rect.height / 2) + 'px';
-    navTooltip.style.transform = 'translateY(-50%)';
-    navTooltip.classList.add('visible');
-  });
-
-  sidenav.addEventListener('mouseout', e => {
-    if (!e.target.closest('.l1 > .nav-row[data-tip]')) return;
-    navTooltip.classList.remove('visible');
-  });
-
-  hamburger.addEventListener('click', () => {
-    sidenav.classList.contains('mobile-open') ? closeMobileNav() : openMobileNav();
-  });
-  overlay.addEventListener('click', closeMobileNav);
+  /* ── Init ── */
+  renderHomePage();
 </script>
 </body>
 </html>
